@@ -153,6 +153,21 @@
       <div id="photoMsg" class="msg error hidden"></div>
     </div>
 
+    <div class="card hidden" id="remindCard">
+      <div class="photo-pick" style="margin:0">
+        <div class="ph">🔔</div>
+        <div style="min-width:0">
+          <div class="strong">Turn on reminders</div>
+          <div class="muted small" style="margin:2px 0 8px">Get a notification if you forget to check in or check out.</div>
+          <div class="row" style="gap:8px">
+            <button class="btn btn-primary small" type="button" id="remindOn">🔔 Turn on</button>
+            <button class="btn btn-ghost small" type="button" id="remindLater">Later</button>
+          </div>
+        </div>
+      </div>
+      <div id="remindMsg" class="msg hidden" role="status"></div>
+    </div>
+
     <div class="sec-head"><span class="strong">Today Attendance</span><span class="muted small" id="todayClock"></span></div>
     <div class="tiles">
       <div class="tile"><div class="tile-top"><span class="ti ti-in">↘</span>Check In</div><div class="tile-v" id="sumIn">—</div><div class="tile-s" id="sumInSub">Not yet</div></div>

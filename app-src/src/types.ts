@@ -68,6 +68,7 @@ export interface EmpState extends GeoSettings {
   week?: WeekDay[];
   monthDays?: number;
   lateAfter?: string;
+  pushKey?: string;      // reminders: server's notification key ('' = reminders off)
 }
 
 export interface Me { id: string; token: string; }

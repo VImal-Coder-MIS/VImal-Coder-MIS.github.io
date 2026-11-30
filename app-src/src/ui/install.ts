@@ -1,6 +1,7 @@
 /** Install gate (website → app), silent updates, old-APK gate, service worker, install sheet. */
 import { APP, APP_URL, APP_VERSION, IS_ANDROID, IS_INAPP, IS_IOS } from '../config';
 import { isCameraOpen } from '../camera';
+import { PUSH_CFG_CACHE } from '../push';
 import { $, $a, boxMsg, show } from '../dom';
 import { loadReg, session } from '../storage';
 import { store } from '../store';
@@ -116,7 +117,7 @@ function updateQuietly(web: string): void {
   session('aap_reloaded_for', web);
   show($('updGate'), true);
   void (async () => {
-    try { await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch { /* no Cache API */ }
+    try { await Promise.all((await caches.keys()).filter(k => k !== PUSH_CFG_CACHE).map(k => caches.delete(k))); } catch { /* no Cache API */ }
     try { await (await navigator.serviceWorker?.getRegistration())?.update(); } catch { /* offline */ }
     location.reload();
   })();

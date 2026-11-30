@@ -5,6 +5,7 @@
  */
 import { api } from './api';
 import { closeLiveCamera, wireCamera } from './camera';
+import { wireReminders } from './push';
 import { onAction, onFaceCancel, onFaceRetake, onPhoto, flushQueue, retryNow } from './checkin';
 import { TIMING } from './config';
 import { $, $input, esc, showMsg } from './dom';
@@ -71,6 +72,7 @@ function boot(): void {
   wireMain();
   wireHistory();
   wireCamera();
+  wireReminders();
   initInstall();
 
   const qs = new URLSearchParams(location.search);

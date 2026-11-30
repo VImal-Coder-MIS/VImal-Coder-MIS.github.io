@@ -5,7 +5,9 @@
  *  - Hashed file names (main-AB12CD.js) never change content → cache forever.
  *  - The page is refreshed in the background; its new files are downloaded BEFORE the new
  *    page is stored, so the app can never open half-updated (or broken offline).
- *  - A new version is announced by the app's "Update available" pop-up (version.json).
+ *  - New versions are installed silently by the app (version.json).
+ *  - Reminders: the server sends an empty push; this worker asks the server for the text
+ *    (pushMessage) and shows the notification. Tapping it opens the app.
  */
 export {};
 const sw = self as unknown as ServiceWorkerGlobalScope;
@@ -14,6 +16,7 @@ declare const __PRECACHE__: string[];
 
 const CACHE = 'aap-attendance-' + __APP_VERSION__;
 const PAGE = './';
+const PUSH_CFG = 'aap-push-cfg'; // { api } written by the app (push.ts)
 const ASSET_RE = /(?:src|href)="((?:assets|models|wasm)\/[^"]+|config\.js\?v=[^"]+)"/g;
 
 async function fromAnyCache(url: string): Promise<Response | undefined> {
@@ -42,7 +45,7 @@ sw.addEventListener('install', e => {
 sw.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== CACHE && k !== PUSH_CFG).map(k => caches.delete(k)));
     await sw.clients.claim();
   })());
 });
@@ -86,5 +89,58 @@ sw.addEventListener('fetch', e => {
       e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)));
     }
     return res;
+  })());
+});
+
+/* ---------- reminders (push notifications) ---------- */
+interface PushText { title: string; body: string; }
+const istHour = () => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+const FALLBACK = {
+  IN: { title: 'Check-in reminder', body: 'You have not checked in yet today. Tap to check in.' },
+  OUT: { title: 'Check-out reminder', body: 'Don\'t forget to check out before you leave. Tap to check out.' }
+};
+
+/** Text of the reminder from the server; if it cannot be reached in 8 s, a text chosen by the time of day. */
+async function pushText(): Promise<PushText> {
+  const fallback = istHour() < 14 ? FALLBACK.IN : FALLBACK.OUT;
+  try {
+    const hit = await (await caches.open(PUSH_CFG)).match('push-cfg');
+    const api = hit ? ((await hit.json()) as { api?: string }).api : '';
+    const sub = await sw.registration.pushManager.getSubscription();
+    if (!api || !sub) return fallback;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const res = await fetch(api, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn: 'pushMessage', args: [sub.endpoint] }), redirect: 'follow', signal: ctrl.signal
+      });
+      const j = (await res.json()) as { ok: boolean; data?: PushText | null };
+      if (j.ok && j.data && j.data.title) return { title: j.data.title, body: j.data.body || '' };
+    } finally { clearTimeout(timer); }
+  } catch { /* offline / server slow → fallback text */ }
+  return fallback;
+}
+
+sw.addEventListener('push', e => {
+  e.waitUntil((async () => {
+    const m = await pushText();
+    await sw.registration.showNotification(m.title, {
+      body: m.body,
+      icon: 'icons/icon-192.png',
+      tag: 'aap-reminder',
+      renotify: true,
+      requireInteraction: false,
+      data: { url: './' }
+    } as NotificationOptions);
+  })());
+});
+
+sw.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const wins = await sw.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const w of wins) if ('focus' in w) return (w as WindowClient).focus();
+    return sw.clients.openWindow('./');
   })());
 });
