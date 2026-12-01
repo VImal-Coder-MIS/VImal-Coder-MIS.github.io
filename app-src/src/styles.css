@@ -341,3 +341,10 @@ html.no-scroll, html.no-scroll body { overflow: hidden; }
 .cam-shutter { width: 78px; height: 78px; border-radius: 50%; border: 5px solid #fff; background: rgba(255, 255, 255, .28); padding: 0; transition: transform .08s, background .08s; }
 .cam-shutter:not(:disabled):active { transform: scale(.92); background: #fff; }
 .cam-shutter:disabled { opacity: .4; }
+
+/* ---------- reminders pop-up ---------- */
+.gate-dim { background: rgba(15, 23, 42, .55); }
+.remind-ic { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; background: var(--primary-soft); display: flex; align-items: center; justify-content: center; font-size: 32px; }
+.remind-status { margin-top: 4px; }
+.remind-status.clickable { color: var(--primary); text-decoration: underline; cursor: pointer; }
+#remindDone { margin-bottom: 12px; }

@@ -153,20 +153,7 @@
       <div id="photoMsg" class="msg error hidden"></div>
     </div>
 
-    <div class="card hidden" id="remindCard">
-      <div class="photo-pick" style="margin:0">
-        <div class="ph">🔔</div>
-        <div style="min-width:0">
-          <div class="strong">Turn on reminders</div>
-          <div class="muted small" style="margin:2px 0 8px">Get a notification if you forget to check in or check out.</div>
-          <div class="row" style="gap:8px">
-            <button class="btn btn-primary small" type="button" id="remindOn">🔔 Turn on</button>
-            <button class="btn btn-ghost small" type="button" id="remindLater">Later</button>
-          </div>
-        </div>
-      </div>
-      <div id="remindMsg" class="msg hidden" role="status"></div>
-    </div>
+    <div class="msg success hidden" id="remindDone" role="status">✓ Reminders are on. You will get a notification if you forget to check in or check out.</div>
 
     <div class="sec-head"><span class="strong">Today Attendance</span><span class="muted small" id="todayClock"></span></div>
     <div class="tiles">
@@ -203,6 +190,7 @@
     </div>
 
     <p class="muted small center" id="phoneLine"></p>
+    <p class="muted small center remind-status" id="remindStatus" role="button" tabindex="0"></p>
     <p class="muted small center app-ver" id="appVer"></p>
   </section>
 </div>
@@ -278,6 +266,40 @@
     <div class="spinner" style="margin:18px auto 0" aria-hidden="true"></div>
     <div class="strong" style="font-size:19px;margin-top:14px">Please wait</div>
     <p class="muted" style="margin:6px 0 4px">Connecting to server…</p>
+  </div>
+</div>
+
+<!-- REMINDERS: allow notifications -->
+<div class="gate gate-dim hidden" id="remindGate" role="dialog" aria-modal="true" aria-labelledby="remindTitle">
+  <div class="gate-card">
+    <div class="remind-ic" aria-hidden="true">🔔</div>
+    <div id="remindAsk">
+      <div class="strong" style="font-size:20px;margin-top:10px" id="remindTitle">Turn on reminders</div>
+      <p class="muted" style="margin:6px 0 16px">Get a notification if you forget to <b>check in</b> in the morning or <b>check out</b> in the evening.</p>
+      <button class="btn btn-in btn-wide" id="remindAllow" type="button">Allow notifications</button>
+      <p class="muted small" style="margin:8px 0 0">Next, your phone asks once — tap <b>Allow</b>.</p>
+      <button class="linkish" type="button" data-remind-later>Not now</button>
+    </div>
+    <div id="remindBlocked" class="hidden">
+      <div class="strong" style="font-size:20px;margin-top:10px">Notifications are blocked</div>
+      <p class="muted" style="margin:6px 0 4px">Reminders cannot reach you. Please allow them once:</p>
+      <ol class="gate-steps">
+        <li>Open your phone <b>Settings → Apps</b>.</li>
+        <li>Open <b>Attendance</b> (or <b>Chrome</b>, if you open the app from Chrome).</li>
+        <li><b>Notifications → Allow</b> (turn on).</li>
+        <li>In Chrome also check: <b>⋮ → Settings → Site settings → Notifications</b> → allow <b>vimal-coder-mis.github.io</b>.</li>
+      </ol>
+      <button class="btn btn-in btn-wide" id="remindCheck" type="button">I have allowed it</button>
+      <p class="muted small" id="remindBlockedHint" style="margin:8px 0 0"></p>
+      <button class="linkish" type="button" data-remind-later>Not now</button>
+    </div>
+    <div id="remindErr" class="hidden">
+      <div class="strong" style="font-size:20px;margin-top:10px">Could not turn on reminders</div>
+      <p class="muted" style="margin:6px 0 4px">Check the internet and try again.</p>
+      <p class="muted small" id="remindErrText" style="margin:0 0 14px;word-break:break-word"></p>
+      <button class="btn btn-in btn-wide" id="remindRetry" type="button">Try again</button>
+      <button class="linkish" type="button" data-remind-later>Not now</button>
+    </div>
   </div>
 </div>
 

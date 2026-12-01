@@ -1,7 +1,7 @@
 /** Rendering of the header, views and the main (today) screen. Pure DOM writes, no network. */
 import { $, $btn, esc, show } from '../dom';
 import { fixDistance, freshFix, isDenied, isWatching } from '../geo';
-import { renderRemindCard } from '../push';
+import { renderReminders } from '../push';
 import { loadPhoto } from '../storage';
 import { geoSettings, store } from '../store';
 import { clockText, dateLabel, fmtDur, hmsFmt, isLate, now, to12h, toSec } from '../time';
@@ -67,7 +67,7 @@ export function renderMain(): void {
   $('empName').textContent = s.name;
   $('empMeta').textContent = [s.id, s.department].filter(Boolean).join(' · ');
   show($('photoCard'), s.hasPhoto === false);
-  renderRemindCard();
+  renderReminders();
   renderAvatar(s);
   renderWeek(s);
 
