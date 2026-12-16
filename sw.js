@@ -9,6 +9,7 @@
   var CACHE = "aap-attendance-15.3.1";
   var PAGE = "./";
   var PUSH_CFG = "aap-push-cfg";
+  var OWN_PATH = /^\/(?:index\.html)?$|^\/(?:assets|models|wasm|icons)\/|^\/(?:config\.js|manifest\.webmanifest)$/;
   var ASSET_RE = /(?:src|href)="((?:assets|models|wasm)\/[^"]+|config\.js\?v=[^"]+)"/g;
   async function fromAnyCache(url) {
     return caches.match(url);
@@ -55,6 +56,7 @@
     if (req.method !== "GET" || url.origin !== sw.location.origin) return;
     const path = url.pathname;
     if (path.startsWith("/download/") || path.startsWith("/.well-known/") || path.endsWith("/version.json")) return;
+    if (!OWN_PATH.test(path)) return;
     if (req.mode === "navigate") {
       e.respondWith((async () => {
         const hit = await caches.match(PAGE);
@@ -131,3 +133,4 @@
     })());
   });
 })();
+

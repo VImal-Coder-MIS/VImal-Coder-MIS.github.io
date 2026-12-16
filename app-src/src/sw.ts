@@ -17,6 +17,8 @@ declare const __PRECACHE__: string[];
 const CACHE = 'aap-attendance-' + __APP_VERSION__;
 const PAGE = './';
 const PUSH_CFG = 'aap-push-cfg'; // { api } written by the app (push.ts)
+/** Only the attendance app's own files; other apps on this site (e.g. /aap-order/) are left alone. */
+const OWN_PATH = /^\/(?:index\.html)?$|^\/(?:assets|models|wasm|icons)\/|^\/(?:config\.js|manifest\.webmanifest)$/;
 const ASSET_RE = /(?:src|href)="((?:assets|models|wasm)\/[^"]+|config\.js\?v=[^"]+)"/g;
 
 async function fromAnyCache(url: string): Promise<Response | undefined> {
@@ -68,6 +70,7 @@ sw.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== sw.location.origin) return; // API calls go straight to Google
   const path = url.pathname;
   if (path.startsWith('/download/') || path.startsWith('/.well-known/') || path.endsWith('/version.json')) return;
+  if (!OWN_PATH.test(path)) return; // other apps on this site (e.g. /aap-order/) handle their own pages
 
   if (req.mode === 'navigate') {
     // the page: cached copy at once (whatever ?e=…&t=… is in the address); fresh copy saved for next time
